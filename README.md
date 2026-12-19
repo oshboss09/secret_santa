@@ -40,7 +40,7 @@ A private, invite-only Secret Santa web application for IT LODHA with a blind Ad
 ## Seed Data
 
 On first boot, the app creates `./data/hearth-exchange.db` with:
-- **Admin**: `admin@itlodha.example` (displayed simply as **Admin**)
+- **Admin**: ID `admin` (displayed simply as **Admin**)
   - If `SEED_ADMIN_PASSWORD` is set in `.env`, that password is applied automatically.
   - If `SEED_ADMIN_PASSWORD` is unset, the login screen offers a one-time **First-time setup** form to claim the Admin password securely. Once claimed, the setup route is permanently locked.
 - **10 Sample Participants** across Engineering, Design, Product, Finance, and People & Workplace with sample wishlists.
@@ -52,7 +52,7 @@ On first boot, the app creates `./data/hearth-exchange.db` with:
 | --- | --- |
 | `APP_URL` | Public base URL of the app (used for invite links and OAuth callback URLs). |
 | `DATABASE_PATH` | Optional path to the SQLite database file (default: `./data/hearth-exchange.db`). |
-| `SEED_ADMIN_PASSWORD` | Optional initial password for `admin@itlodha.example`. |
+| `SEED_ADMIN_PASSWORD` | Optional initial password for Admin (`admin`). |
 | `SESSION_SECRET` | Optional secret for signing OAuth state parameters and encrypting pending invite links. |
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | Optional Google Workspace OAuth 2.0 credentials. |
 | `MICROSOFT_CLIENT_ID`, `MICROSOFT_CLIENT_SECRET`, `MICROSOFT_TENANT_ID` | Optional Microsoft Entra ID (Azure AD) OAuth 2.0 credentials. |

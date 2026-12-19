@@ -2,5 +2,7 @@
   "name": "IT LODHA Secret Santa",
   "description": "Private, invite-only IT LODHA Secret Santa portal with server-side blind draw, wishlists, festive reveal, and anonymous Q&A.",
   "requestFramePermissions": [],
-  "majorCapabilities": []
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
 }

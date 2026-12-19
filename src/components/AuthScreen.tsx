@@ -355,7 +355,7 @@ export function AuthScreen({
                 <p className="text-sm text-[#5B523F]">
                   {mode === 'setup'
                     ? 'Choose a password for the Admin account once to invite colleagues and run the draw.'
-                    : 'Sign in with your invited IT LODHA work email to share your wishlist and reveal your match.'}
+                    : 'Sign in with your invited IT LODHA work email or Admin ID to continue.'}
                 </p>
               </div>
 
@@ -408,10 +408,10 @@ export function AuthScreen({
                 <form onSubmit={handleSetupAdminSubmit} className="mt-6 space-y-4">
                   <div>
                     <label className="block text-sm font-medium text-[#221D14]">
-                      Admin email
+                      Admin ID
                     </label>
                     <input
-                      type="email"
+                      type="text"
                       value={config.seedAdminEmail}
                       disabled
                       className="mt-1.5 block w-full rounded-md border border-[#E5DEC9] bg-[#FAF8F2] px-3.5 py-2.5 font-mono text-sm text-[#5B523F]"
@@ -475,16 +475,16 @@ export function AuthScreen({
                         htmlFor="login-email"
                         className="block text-sm font-medium text-[#221D14]"
                       >
-                        Work email
+                        Work email or Admin ID
                       </label>
                       <input
                         id="login-email"
-                        type="email"
-                        autoComplete="email"
+                        type="text"
+                        autoComplete="username"
                         required
                         value={email}
                         onChange={(e) => setEmail(e.target.value)}
-                        placeholder="you@itlodha.example"
+                        placeholder="you@itlodha.example or admin"
                         className="mt-1.5 block w-full rounded-md border border-[#DDD4BC] bg-white px-3.5 py-2.5 text-sm text-[#221D14] placeholder:text-[#968A70] focus:border-[#8F6B14] focus:outline-none focus:ring-2 focus:ring-[#8F6B14]/20"
                       />
                     </div>

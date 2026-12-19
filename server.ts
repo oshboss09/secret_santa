@@ -480,7 +480,15 @@ app.post('/api/auth/login', (req, res) => {
   }
 
   const schema = z.object({
-    email: z.string().email('Please enter a valid work email.'),
+    email: z
+      .string()
+      .trim()
+      .min(1, 'Please enter your work email or Admin ID.')
+      .max(200)
+      .refine(
+        (val) => val.toLowerCase() === 'admin' || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val),
+        'Please enter a valid work email or Admin ID.'
+      ),
     password: z.string().min(1, 'Please enter your password.').max(128),
   });
   const parsed = schema.safeParse(req.body);

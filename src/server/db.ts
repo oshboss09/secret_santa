@@ -7,7 +7,7 @@ import { encryptInviteToken } from './inviteLinks.ts';
 import { generateSecretSantaDraw, verifyDraw } from './draw.ts';
 
 export const DEFAULT_EVENT_ID = 'default-event';
-export const SEED_ADMIN_EMAIL = 'admin@itlodha.example';
+export const SEED_ADMIN_EMAIL = 'admin';
 
 let dbInstance: Database.Database | null = null;
 
@@ -513,13 +513,13 @@ function migrateLegacyDataAndDraw(db: Database.Database): void {
     // Ensure admin accounts are always labeled "Admin" (no personal name)
     db.prepare(`UPDATE users SET name = 'Admin', department = 'IT LODHA' WHERE role = 'admin'`).run();
 
-    // Update legacy admin email if it hasn't conflicted with the new one
+    // Update legacy admin email identifier to "admin" if it hasn't conflicted
     const newAdminExists = db
       .prepare(`SELECT id FROM users WHERE LOWER(email) = LOWER(?)`)
       .get(SEED_ADMIN_EMAIL);
     if (!newAdminExists) {
       db.prepare(
-        `UPDATE users SET email = ? WHERE role = 'admin' AND LOWER(email) = 'admin@northwind.example'`
+        `UPDATE users SET email = ? WHERE role = 'admin' AND LOWER(email) IN ('admin@northwind.example', 'admin@itlodha.example')`
       ).run(SEED_ADMIN_EMAIL);
     }
 
