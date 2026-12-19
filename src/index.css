@@ -1,0 +1,156 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  --font-sans: "Public Sans", system-ui, -apple-system, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
+
+  --color-canvas: #FAF8F2;
+  --color-surface: #FFFFFF;
+  --color-surface-muted: #F3EFE4;
+  --color-border-hairline: #E5DEC9;
+  --color-ink: #221D14;
+  --color-ink-secondary: #5B523F;
+  --color-ink-muted: #72674F;
+  --color-accent: #8F6B14;
+  --color-accent-hover: #74550E;
+  --color-accent-soft: #F7EFD8;
+  --color-accent-bright: #C89B2B;
+  --color-pine: #2B5240;
+  --color-danger: #9B2C2C;
+  --color-danger-hover: #7F2121;
+  --color-danger-soft: #FBF1F1;
+  --color-warning: #8A5308;
+  --color-warning-soft: #FDF6E8;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    background-color: var(--color-canvas);
+    color: var(--color-ink);
+  }
+
+  h1, h2, h3, h4 {
+    font-family: var(--font-display);
+    text-wrap: balance;
+  }
+
+  button, a, input, select, textarea {
+    outline-color: var(--color-accent);
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Subtle login snowfall (compositor-only) */
+@keyframes snowflake-fall {
+  0% {
+    transform: translate3d(0, -12px, 0) rotate(0deg);
+    opacity: 0;
+  }
+  12% {
+    opacity: 0.7;
+  }
+  88% {
+    opacity: 0.6;
+  }
+  100% {
+    transform: translate3d(var(--drift, 24px), 102vh, 0) rotate(220deg);
+    opacity: 0;
+  }
+}
+
+.snowflake {
+  position: absolute;
+  top: -12px;
+  border-radius: 9999px;
+  background-color: rgba(255, 250, 235, 0.85);
+  pointer-events: none;
+  animation-name: snowflake-fall;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+  will-change: transform, opacity;
+}
+
+/* Gift unwrap & confetti reveal animations */
+@keyframes lid-pop {
+  0% {
+    transform: translate3d(0, 0, 0) rotate(0deg);
+    opacity: 1;
+  }
+  40% {
+    transform: translate3d(-12px, -36px, 0) rotate(-14deg);
+    opacity: 1;
+  }
+  100% {
+    transform: translate3d(-44px, -78px, 0) rotate(-28deg);
+    opacity: 0;
+  }
+}
+
+@keyframes box-bounce {
+  0% {
+    transform: scale(1);
+  }
+  30% {
+    transform: scale(0.95);
+  }
+  65% {
+    transform: scale(1.04);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes confetti-burst {
+  0% {
+    transform: translate3d(0, 0, 0) rotate(0deg) scale(1);
+    opacity: 1;
+  }
+  100% {
+    transform: translate3d(var(--tx, 40px), var(--ty, -80px), 0) rotate(var(--rot, 260deg)) scale(0.45);
+    opacity: 0;
+  }
+}
+
+@keyframes match-fade-in {
+  0% {
+    transform: translate3d(0, 12px, 0) scale(0.98);
+    opacity: 0;
+  }
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+    opacity: 1;
+  }
+}
+
+.animate-lid-pop {
+  animation: lid-pop 650ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-box-bounce {
+  animation: box-bounce 500ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.animate-confetti {
+  animation: confetti-burst 950ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-match-reveal {
+  animation: match-fade-in 420ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .snowflake {
+    display: none !important;
+  }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
