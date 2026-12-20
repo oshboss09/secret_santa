@@ -29,7 +29,11 @@ export function getDb(): Database.Database {
   }
 
   const db = new Database(dbPath);
-  db.pragma('journal_mode = WAL');
+  // Use classic atomic rollback journal with FULL sync so every commit is flushed
+  // directly into the single .db file immediately (no uncheckpointed .db-wal files
+  // that can be lost across container restarts or snapshots).
+  db.pragma('journal_mode = DELETE');
+  db.pragma('synchronous = FULL');
   db.pragma('foreign_keys = ON');
 
   initSchema(db);
@@ -51,6 +55,16 @@ export function getDb(): Database.Database {
 
   dbInstance = db;
   return db;
+}
+
+export function closeDb(): void {
+  if (dbInstance) {
+    try {
+      dbInstance.close();
+    } finally {
+      dbInstance = null;
+    }
+  }
 }
 
 function initSchema(db: Database.Database): void {

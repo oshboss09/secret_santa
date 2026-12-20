@@ -79,6 +79,10 @@ export function AdminPortal({ user, onSignOut }: AdminPortalProps) {
     rules: '',
   });
   const [savingEvent, setSavingEvent] = useState(false);
+  const [eventSaveFeedback, setEventSaveFeedback] = useState<{
+    kind: 'ok' | 'err';
+    text: string;
+  } | null>(null);
 
   const [inviteFilter, setInviteFilter] = useState<'pending' | 'all'>('pending');
   const [regeneratingUserId, setRegeneratingUserId] = useState<string | null>(null);
@@ -176,15 +180,33 @@ export function AdminPortal({ user, onSignOut }: AdminPortalProps) {
   async function handleSaveEvent(e: FormEvent) {
     e.preventDefault();
     setSavingEvent(true);
+    setEventSaveFeedback(null);
     try {
-      await apiFetch('/api/admin/event', {
+      const res = await apiFetch<{ event: EventDetails }>('/api/admin/event', {
         method: 'PUT',
         body: JSON.stringify(eventDraft),
       });
-      notify('ok', 'Event details saved.');
+      setEvent(res.event);
+      setEventDraft({
+        name: res.event.name,
+        budgetMin: res.event.budgetMin,
+        budgetMax: res.event.budgetMax,
+        currency: res.event.currency,
+        exchangeDate: res.event.exchangeDate,
+        wishlistDeadline: res.event.wishlistDeadline,
+        rules: res.event.rules,
+      });
+      setWishlistReminderText(buildWishlistReminderMessage(res.event, appBaseUrl));
+      setExchangeReminderText(buildExchangeReminderMessage(res.event, appBaseUrl));
+      setDrawAnnouncementText(buildDrawAnnouncementMessage(res.event, appBaseUrl));
+      const msg = 'Event details saved to the database.';
+      setEventSaveFeedback({ kind: 'ok', text: msg });
+      notify('ok', msg);
       await loadAll();
     } catch (err) {
-      notify('err', err instanceof ApiError ? err.message : 'Could not save event details.');
+      const msg = err instanceof ApiError ? err.message : 'Could not save event details.';
+      setEventSaveFeedback({ kind: 'err', text: msg });
+      notify('err', msg);
     } finally {
       setSavingEvent(false);
     }
@@ -861,7 +883,20 @@ export function AdminPortal({ user, onSignOut }: AdminPortalProps) {
                     </div>
                   </div>
 
-                  <div className="flex justify-end border-t border-[#F3EFE4] pt-4">
+                  <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#F3EFE4] pt-4">
+                    <div aria-live="polite" className="text-xs font-medium">
+                      {eventSaveFeedback && (
+                        <span
+                          className={
+                            eventSaveFeedback.kind === 'ok'
+                              ? 'text-[#2B5240]'
+                              : 'text-[#9B2C2C]'
+                          }
+                        >
+                          {eventSaveFeedback.text}
+                        </span>
+                      )}
+                    </div>
                     <button
                       type="submit"
                       disabled={savingEvent}

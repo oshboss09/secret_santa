@@ -9,6 +9,7 @@ import { createServer as createViteServer } from 'vite';
 import {
   DEFAULT_EVENT_ID,
   SEED_ADMIN_EMAIL,
+  closeDb,
   getDb,
   writeAuditLog,
 } from './src/server/db.ts';
@@ -83,6 +84,14 @@ app.use(cookieParser());
 app.use((_req, res, next) => {
   res.setHeader('X-Content-Type-Options', 'nosniff');
   res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+  next();
+});
+
+// Prevent browsers and proxies from caching dynamic API responses across saves/logouts/logins
+app.use('/api', (_req, res, next) => {
+  res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate');
+  res.setHeader('Pragma', 'no-cache');
+  res.setHeader('Expires', '0');
   next();
 });
 
@@ -844,17 +853,29 @@ app.put('/api/admin/event', requireAuth, requireAdmin, (req, res) => {
     return;
   }
 
-  const current = getEventRow();
+  const existing = db
+    .prepare(`SELECT is_locked FROM events WHERE id = ?`)
+    .get(DEFAULT_EVENT_ID) as { is_locked: number } | undefined;
   const data = parsed.data;
   const now = new Date().toISOString();
-  const nextLocked = data.isLocked !== undefined ? data.isLocked : current.isLocked;
+  const prevLocked = Boolean(existing?.is_locked);
+  const nextLocked = data.isLocked !== undefined ? data.isLocked : prevLocked;
 
   db.prepare(
-    `UPDATE events
-     SET name = ?, budget_min = ?, budget_max = ?, currency = ?, exchange_date = ?, wishlist_deadline = ?,
-         rules = ?, is_locked = ?, updated_at = ?
-     WHERE id = ?`
+    `INSERT INTO events (id, name, budget_min, budget_max, currency, exchange_date, wishlist_deadline, rules, is_locked, draw_completed_at, updated_at)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, NULL, ?)
+     ON CONFLICT(id) DO UPDATE SET
+       name = excluded.name,
+       budget_min = excluded.budget_min,
+       budget_max = excluded.budget_max,
+       currency = excluded.currency,
+       exchange_date = excluded.exchange_date,
+       wishlist_deadline = excluded.wishlist_deadline,
+       rules = excluded.rules,
+       is_locked = excluded.is_locked,
+       updated_at = excluded.updated_at`
   ).run(
+    DEFAULT_EVENT_ID,
     data.name,
     data.budgetMin,
     data.budgetMax,
@@ -863,12 +884,11 @@ app.put('/api/admin/event', requireAuth, requireAdmin, (req, res) => {
     data.wishlistDeadline,
     data.rules,
     nextLocked ? 1 : 0,
-    now,
-    DEFAULT_EVENT_ID
+    now
   );
 
   const summaryParts = ['Updated event details'];
-  if (nextLocked !== current.isLocked) {
+  if (nextLocked !== prevLocked) {
     summaryParts.push(nextLocked ? 'locked event' : 'unlocked event');
   }
   writeAuditLog(
@@ -1784,12 +1804,28 @@ async function start(): Promise<void> {
     app.use(vite.middlewares);
   }
 
-  app.listen(PORT, '0.0.0.0', () => {
+  const server = app.listen(PORT, '0.0.0.0', () => {
     console.log(`IT LODHA Secret Santa server listening on http://0.0.0.0:${PORT}`);
   });
+
+  const shutdown = () => {
+    server.close(() => {
+      closeDb();
+      process.exit(0);
+    });
+    // Force exit if connections hang
+    setTimeout(() => {
+      closeDb();
+      process.exit(0);
+    }, 3000).unref();
+  };
+
+  process.on('SIGTERM', shutdown);
+  process.on('SIGINT', shutdown);
 }
 
 start().catch((err) => {
   console.error('Failed to start server:', err);
+  closeDb();
   process.exit(1);
 });
